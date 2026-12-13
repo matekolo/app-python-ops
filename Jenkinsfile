@@ -1,6 +1,25 @@
-FROM python:3.14-slim
-WORKDIR /app
-COPY . .
-RUN pip install --no-cache-dir -r requirements.txt
-EXPOSE 5000
-CMD ["python", "app.py"]
+pipeline {
+    agent any
+    options {
+        skipDefaultCheckout(true)
+        disableConcurrentBuilds()
+    }
+    environment {
+        DOCKER_IMAGE = "dim-python:${env.BUILD_NUMBER}"
+    }
+    stages {
+        stage('Checkout') {
+            steps {
+                git url: 'TWOJ_ADRES_REPO_APP_PYTHON', branch: 'main'
+            }
+        }
+        stage('Budowanie obrazu') {
+            steps {
+                script {
+                    docker.build(env.DOCKER_IMAGE)
+                    echo "Zbudowany obraz: ${env.DOCKER_IMAGE}"
+                }
+            }
+        }
+    }
+}
